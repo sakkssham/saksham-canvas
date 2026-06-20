@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saksham Canvas - Air Drawing Webcam App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- MediaPipe CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Interactive Canvas and Video elements -->
+        <div class="canvas-wrapper">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="paint-canvas"></canvas>
+            <canvas id="cursor-canvas"></canvas>
+        </div>
+
+        <!-- Overlay Header -->
+        <header class="glass-header">
+            <div class="logo-section">
+                <span class="logo-dot"></span>
+                <h1>Saksham Canvas</h1>
+            </div>
+            <div class="status-badge" id="app-status">
+                <span class="pulse-indicator"></span>
+                <span id="status-text">Initializing Camera...</span>
+            </div>
+            <button class="btn-icon help-trigger" id="help-btn" title="How to use">?</button>
+        </header>
+
+        <!-- Floating Glass Toolbar -->
+        <div class="glass-toolbar">
+            <!-- Colors Section -->
+            <div class="toolbar-section">
+                <span class="section-label">Colors</span>
+                <div class="palette-container">
+                    <button class="color-btn active" data-color="RED" style="--btn-color: #e74c3c;" title="Red"></button>
+                    <button class="color-btn" data-color="BLUE" style="--btn-color: #3498db;" title="Blue"></button>
+                    <button class="color-btn" data-color="GREEN" style="--btn-color: #2ecc71;" title="Green"></button>
+                    <button class="color-btn" data-color="BLACK" style="--btn-color: #2c3e50;" title="Black"></button>
+                    <button class="color-btn eraser-btn" data-color="ERASER" title="Eraser"></button>
+                </div>
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <!-- Size Slider -->
+            <div class="toolbar-section">
+                <div class="slider-header">
+                    <span class="section-label">Brush Size</span>
+                    <span id="brush-size-label">14px</span>
+                </div>
+                <input type="range" id="brush-size-slider" min="4" max="46" value="14">
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <!-- Actions Section -->
+            <div class="toolbar-section">
+                <span class="section-label">Actions</span>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="clear-btn" title="Clear Canvas">Clear</button>
+                    <button class="btn btn-primary" id="save-btn" title="Save Painting">Save Image</button>
+                </div>
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <!-- Views / Options Section -->
+            <div class="toolbar-section">
+                <span class="section-label">Webcam</span>
+                <div class="toggle-container">
+                    <label class="switch">
+                        <input type="checkbox" id="webcam-toggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- FPS & Gesture Info Floating Box -->
+        <div class="stats-box">
+            <div class="stat-item">
+                <span class="stat-lbl">FPS:</span>
+                <span class="stat-val" id="fps-val">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-lbl">Gesture:</span>
+                <span class="stat-val highlight" id="gesture-val">None</span>
+            </div>
+        </div>
+
+        <!-- Help Modal -->
+        <div class="modal-overlay" id="help-modal">
+            <div class="modal-card">
+                <h2>Air Drawing Gestures & Keys</h2>
+                <div class="gestures-grid">
+                    <div class="gesture-card">
+                        <div class="gesture-visual index-move"></div>
+                        <h3>Move Cursor</h3>
+                        <p>Raise your <strong>INDEX finger</strong> up. Move it to position the pointer on the screen.</p>
+                    </div>
+                    <div class="gesture-card">
+                        <div class="gesture-visual pinch-draw"></div>
+                        <h3>Draw Stroke</h3>
+                        <p>Pinch your <strong>THUMB and INDEX</strong> fingers together to draw lines (Pen Down).</p>
+                    </div>
+                    <div class="gesture-card">
+                        <div class="gesture-visual spread-resize"></div>
+                        <h3>Adjust Size</h3>
+                        <p>Release pinch, then <strong>SPREAD index and middle</strong> fingers to change brush size.</p>
+                    </div>
+                    <div class="gesture-card">
+                        <div class="gesture-visual hover-select"></div>
+                        <h3>Hover Controls</h3>
+                        <p>Hover your index finger over any toolbar button to activate it without clicking.</p>
+                    </div>
+                </div>
+                
+                <div class="keys-info">
+                    <h3>Keyboard Shortcuts</h3>
+                    <p><strong>S</strong>: Save Painting &nbsp;|&nbsp; <strong>C</strong>: Clear Canvas</p>
+                </div>
+
+                <button class="btn btn-primary modal-close" id="modal-close-btn">Start Painting</button>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
